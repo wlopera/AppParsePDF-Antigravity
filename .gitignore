@@ -1,0 +1,27 @@
+# Dependencias
+node_modules/
+.DS_Store
+dist/
+build/
+.env
+
+# Archivos Temporales de la Aplicación
+inputPDF/*
+outputPDF/*
+inputCutoutPDF/*
+outputCutoutPDF/*
+!*/.gitkeep
+
+# Logs y Caché
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.eslintcache
+.vite/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
