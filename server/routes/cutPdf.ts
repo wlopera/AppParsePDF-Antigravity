@@ -51,15 +51,31 @@ router.post('/recortar-pdf', upload.single('pdf'), (req, res) => {
     return res.status(400).json({ success: false, error: 'No file' });
   }
 
+  // Parsear coordenadas desde el cuerpo de la petición
+  const { headerCoords, tableCoords } = req.body;
+  let coordsArgs: string[] = [];
+  
+  if (headerCoords && tableCoords) {
+    try {
+      const h = JSON.parse(headerCoords);
+      const t = JSON.parse(tableCoords);
+      coordsArgs = [
+        h.x0.toString(), h.y0.toString(), h.x1.toString(), h.y1.toString(),
+        t.x0.toString(), t.y0.toString(), t.x1.toString(), t.y1.toString()
+      ];
+    } catch (e) {
+      console.error('Error parseando coordenadas:', e);
+    }
+  }
+
   const inputPath = path.resolve(req.file.path);
   const scriptPath = path.resolve(path.join(ROOT_DIR, 'server/cut_pdf.py'));
   const outputPath = path.resolve(OUTPUT_DIR);
   
   console.log(`[Server] Ejecutando Python: ${scriptPath}`);
-  console.log(`[Server] Input: ${inputPath}`);
-  console.log(`[Server] Output: ${outputPath}`);
+  console.log(`[Server] Coordenadas: ${coordsArgs.join(', ')}`);
   
-  const pythonProcess = spawn('python', [scriptPath, inputPath, outputPath]);
+  const pythonProcess = spawn('python', [scriptPath, inputPath, outputPath, ...coordsArgs]);
 
   let pythonError = '';
 
